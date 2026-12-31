@@ -1,0 +1,52 @@
+
+name: Install CROSSPOST WARRIOR source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract-project:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Extract starter ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP_FILE="CROSSPOST-WARRIOR-source-starter.zip"
+
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "::error::Starter ZIP not found in repository root."
+            exit 1
+          fi
+
+          mkdir -p /tmp/crosspost-starter
+          unzip -q "$ZIP_FILE" -d /tmp/crosspost-starter
+
+          SOURCE_DIR="/tmp/crosspost-starter/CROSSPOST-WARRIOR"
+          if [ ! -d "$SOURCE_DIR" ]; then
+            echo "::error::Expected CROSSPOST-WARRIOR folder not found in ZIP."
+            exit 1
+          fi
+
+          cp -a "$SOURCE_DIR"/. .
+
+      - name: Commit extracted files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Extract CROSSPOST WARRIOR Android source"
+            git push
+          fi

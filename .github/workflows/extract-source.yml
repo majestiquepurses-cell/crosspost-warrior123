@@ -35,6 +35,7 @@ jobs:
           fi
 
           cp -a "$SOURCE_DIR"/. .
+          rm -f .github/workflows/android-ci.yml
 
       - name: Commit extracted files
         shell: bash
